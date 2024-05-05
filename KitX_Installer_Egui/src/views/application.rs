@@ -64,6 +64,7 @@ pub struct AppData {
     init: bool,
     frame_index: i32,
     frame_per_second: i32,
+    sudo_mode: bool,
     lang: Languages,
     lang_selected: bool,
     is_uninstall: bool,
@@ -97,6 +98,7 @@ impl Default for AppData {
             init: false,
             frame_index: 0,
             frame_per_second: 60,
+            sudo_mode: true, // ToDo: Detect whether it's in sudo mode or not
             lang: translations::Languages::English,
             lang_selected: false,
             is_uninstall: arguments_processor::is_to_uninstall(),
