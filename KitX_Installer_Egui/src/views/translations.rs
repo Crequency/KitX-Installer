@@ -26,7 +26,7 @@ pub fn get_lang(key: &str, lang: &Languages) -> String {
             "4_finish" => "4. Finish".to_string(),
             "previous" => "Previous".to_string(),
             "next" => "Next".to_string(),
-            "cancel" => "Cancle".to_string(),
+            "cancel" => "Cancel".to_string(),
             "install" => "Install".to_string(),
             "finish" => "Finish".to_string(),
             "fetching" => "Fetching ...".to_string(),

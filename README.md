@@ -1,13 +1,13 @@
 # KitX Installer
 
-This project is part of KitX Project.
-This project aims to provide installation programs for softwares in KitX Project.
+This repo is part of KitX Project.
+This repo aims to provide installation programs for KitX Project.
 
 ## KitX Installer Egui
 
 This is a rust program with egui as UI framework.
 When it runs on Windows, it will display ui framework.
-When it runs on Linux of MacOS, it will use terminal to install.
+When it runs on Linux of macOS, it will use terminal to install.
 But you can always use `--run-gui` or `--run-cli` to force it to run in GUI or CLI mode.
 
 ### Build
@@ -47,8 +47,8 @@ cargo build --release
 This is a rust program aims to patch KitX Installer Egui in order to quickly generate different installers.
 
 Now we patch two things:
-- Version of KitX Dashboard to be install.
-- Profile of KitX Dashboard to be install.
+- Version of KitX Dashboard to be installed.
+- Profile of KitX Dashboard to be installed.
 
 See details in [README.md](./KitX_Installer_Egui_Patcher/README.md) .
 

@@ -66,10 +66,7 @@ pub fn install(
         // Report installation details to main thread though details channel.
         let report_detail = move |content: &str| {
             println!("{}", content);
-            if details_report_channel_sender
-                .send(content.to_string())
-                .is_err()
-            {
+            if details_report_channel_sender.send(content.to_string()).is_err() {
                 println!("! Failed to send detail.");
             }
         };
@@ -84,13 +81,7 @@ pub fn install(
             report_detail("┌ Downloading installation files ...");
 
             // Create installation path.
-            report_detail(
-                format!(
-                    "├ Creating installation path `{}` ...",
-                    ic_config.installation_path.clone()
-                )
-                .as_str(),
-            );
+            report_detail(format!("├ Creating installation path `{}` ...", ic_config.installation_path.clone()).as_str());
             if create_dir_all(ic_config.installation_path.clone()).is_err() {
                 report_detail("├ [FAIL] Failed to create installation path, quiting ...");
                 // TODO: Cancel installation.
@@ -99,13 +90,7 @@ pub fn install(
 
             // Get download url from download config.
             let download_url = dc_config.get_full_url("github.com");
-            report_detail(
-                format!(
-                    "├ Downloading installation files from `{}` ...",
-                    download_url
-                )
-                .as_str(),
-            );
+            report_detail(format!("├ Downloading installation files from `{}` ...", download_url).as_str());
 
             // Fetch installation files in binary.
             let bytes = data_fetcher::fetch_binary(download_url);
@@ -113,19 +98,9 @@ pub fn install(
             report_progress(0.40);
 
             // Save installation files to target file path.
-            let target_file_path = format!(
-                "{}/kitx-{}.7z",
-                ic_config.installation_path.clone(),
-                dc_config.profile.clone()
-            );
+            let target_file_path = format!("{}/kitx-{}.7z", ic_config.installation_path.clone(), dc_config.profile.clone());
             ic_config.installation_file_path = Some(target_file_path.clone());
-            report_detail(
-                format!(
-                    "├ Saving installation files to `{}` ...",
-                    target_file_path.clone()
-                )
-                .as_str(),
-            );
+            report_detail(format!("├ Saving installation files to `{}` ...", target_file_path.clone()).as_str());
             let file = File::create(target_file_path.clone());
             if file.is_err() {
                 report_detail("├ [FAIL] Failed to create installation file, quiting ...");
@@ -144,9 +119,7 @@ pub fn install(
 
             report_detail("├ Extracting 7z file ...");
 
-            ic_config.extraction_program_path = Some(assets_manager::release_7z(
-                ic_config.installation_path.clone(),
-            ));
+            ic_config.extraction_program_path = Some(assets_manager::release_7z(ic_config.installation_path.clone()));
             let v7z_file = ic_config.extraction_program_path.clone().unwrap();
             let installation_file = format!("kitx-{}.7z", dc_config.profile.clone());
             zip_file_manager::decompress_7z_with_7z(
@@ -188,35 +161,25 @@ pub fn install(
             if all_cleaned {
                 report_detail("└ [DONE] Installation files cleaned in installation path.");
             } else {
-                report_detail(
-                    "└ [FAIL] Failed to clean all installation files in installation path.",
-                );
+                report_detail("└ [FAIL] Failed to clean all installation files in installation path.");
             }
 
             report_progress(0.80);
         }
 
         // Update access permissions of installation path. (85%)
-        if !check_cancel()
-            && !debug_config
-                .windows_debug_config
-                .install_skip_folder_permission
-        {
+        if !check_cancel() && !debug_config.windows_debug_config.install_skip_folder_permission {
             report_detail("┌ Updating installation path permissions ...");
 
             // Remove end backslash if exists.
             let path = if ic_config.installation_path.ends_with("\\") {
-                ic_config
-                    .installation_path
-                    .trim_end_matches('\\')
-                    .to_string()
+                ic_config.installation_path.trim_end_matches('\\').to_string()
             } else {
                 ic_config.installation_path.clone()
             };
 
             let cmd_disable_inheritance = format!("icacls \"{}\" /inheritance:d", path.clone());
-            let cmd_update_permission =
-                format!("icacls \"{}\" /grant Users:(OI)(CI)F", path.clone());
+            let cmd_update_permission = format!("icacls \"{}\" /grant Users:(OI)(CI)F", path.clone());
             let commands = format!("{}\r\n{}", cmd_disable_inheritance, cmd_update_permission);
 
             let script_path = "./kitx_installer_permission_updater.bat";
@@ -228,9 +191,7 @@ pub fn install(
                 file.unwrap().write_all(commands.as_bytes()).unwrap();
             }
 
-            let output = Command::new(script_path)
-                .output()
-                .expect("Failed to execute script");
+            let output = Command::new(script_path).output().expect("Failed to execute script");
             if output.status.success() {
                 report_detail("├ [DONE] Installation path permissions updated.");
             } else {
@@ -254,16 +215,7 @@ pub fn install(
             let mut kitx_program_path = format!(
                 "{}\\{}",
                 ic_config.installation_path.clone(),
-                if Path::new(
-                    format!(
-                        "{}\\{}",
-                        ic_config.installation_path.clone(),
-                        "KitX Dashboard.exe"
-                    )
-                    .as_str()
-                )
-                .exists()
-                {
+                if Path::new(format!("{}\\{}", ic_config.installation_path.clone(), "KitX Dashboard.exe").as_str()).exists() {
                     "KitX Dashboard.exe"
                 } else {
                     "KitX.Dashboard.exe"
@@ -279,10 +231,7 @@ pub fn install(
 
             if ic_config.windows_config.create_desktop_shortcut {
                 shortcut_helper::create_shortcut(
-                    format!(
-                        "{}\\KitX Dashboard.lnk",
-                        ic_config.clone().windows_config.desktop_path.unwrap()
-                    ),
+                    format!("{}\\KitX Dashboard.lnk", ic_config.clone().windows_config.desktop_path.unwrap()),
                     kitx_program_path.clone(),
                     None,
                     working_dir.clone(),
@@ -294,10 +243,7 @@ pub fn install(
 
             if ic_config.windows_config.create_start_menu_shortcut {
                 shortcut_helper::create_shortcut(
-                    format!(
-                        "{}\\KitX Dashboard.lnk",
-                        ic_config.clone().windows_config.start_menu_path.unwrap()
-                    ),
+                    format!("{}\\KitX Dashboard.lnk", ic_config.clone().windows_config.start_menu_path.unwrap()),
                     kitx_program_path.clone(),
                     None,
                     working_dir.clone(),
@@ -313,25 +259,13 @@ pub fn install(
         }
 
         // Insert application info and file association to registry. (95%)
-        if !check_cancel()
-            && !debug_config.windows_debug_config.install_skip_registry
-            && !ic_config.install_as_portable
-        {
+        if !check_cancel() && !debug_config.windows_debug_config.install_skip_registry && !ic_config.install_as_portable {
             report_detail("┌ Inserting application info and file association to registry ...");
 
             let mut kitx_dll_path = format!(
                 "{}\\{}",
                 ic_config.installation_path.clone(),
-                if Path::new(
-                    format!(
-                        "{}\\{}",
-                        ic_config.installation_path.clone(),
-                        "KitX Dashboard.dll"
-                    )
-                    .as_str()
-                )
-                .exists()
-                {
+                if Path::new(format!("{}\\{}", ic_config.installation_path.clone(), "KitX Dashboard.dll").as_str()).exists() {
                     "KitX Dashboard.dll"
                 } else {
                     "KitX.Dashboard.dll"
@@ -340,30 +274,17 @@ pub fn install(
             kitx_dll_path = kitx_dll_path.replace("\\\\", "\\");
             ic_config.dll_path = Some(kitx_dll_path.clone());
 
-            if reg_helper::update_program_registry(
-                ic_config.clone().program_path.unwrap(),
-                kitx_dll_path,
-                ic_config.installation_path.clone(),
-            )
-            .is_ok()
-            {
-                report_detail(
-                    "└ [DONE] Application info and file association inserted to registry.",
-                );
+            if reg_helper::update_program_registry(ic_config.clone().program_path.unwrap(), kitx_dll_path, ic_config.installation_path.clone()).is_ok() {
+                report_detail("└ [DONE] Application info and file association inserted to registry.");
             } else {
-                report_detail(
-                    "└ [FAIL] Failed to insert application info and file association to registry.",
-                );
+                report_detail("└ [FAIL] Failed to insert application info and file association to registry.");
             };
 
             report_progress(0.95);
         }
 
         // Create uninstaller. (100%)
-        if !check_cancel()
-            && !debug_config.windows_debug_config.install_skip_uninstaller
-            && !ic_config.install_as_portable
-        {
+        if !check_cancel() && !debug_config.windows_debug_config.install_skip_uninstaller && !ic_config.install_as_portable {
             report_detail("┌ Creating uninstaller program ...");
 
             let current_exe = std::env::current_exe().unwrap();
@@ -380,33 +301,19 @@ pub fn install(
 
         // If installation is canceled, uninstall and return.
         if check_cancel() {
-            cancel_installation(
-                ic_config,
-                &mut report_progress.clone(),
-                report_detail.clone(),
-            );
+            cancel_installation(ic_config, &mut report_progress.clone(), report_detail.clone());
             return;
         }
 
         report_detail("> Installation complete.");
 
-        if msgbox::create(
-            &get_lang("tip", &lang),
-            &get_lang("installation_finished", &lang),
-            IconType::Info,
-        )
-        .is_err()
-        {};
+        if msgbox::create(&get_lang("tip", &lang), &get_lang("installation_finished", &lang), IconType::Info).is_err() {};
     });
 
     handle
 }
 
-fn cancel_installation<RP: FnMut(f32) -> f32, RD: Fn(&str)>(
-    config: InstallConfig,
-    report_progress: &mut RP,
-    report_detail: RD,
-) {
+fn cancel_installation<RP: FnMut(f32) -> f32, RD: Fn(&str)>(config: InstallConfig, report_progress: &mut RP, report_detail: RD) {
     report_detail("> Cancelling installation...");
 
     let installation_progress = (report_progress(-1.0) * 100.0) as i32;
@@ -433,14 +340,8 @@ fn cancel_installation<RP: FnMut(f32) -> f32, RD: Fn(&str)>(
     if installation_progress >= 85 {
         report_detail("┌ Deleting shortcuts...");
 
-        let desktop_shortcut = format!(
-            "{}\\KitX Dashboard.lnk",
-            config.windows_config.desktop_path.unwrap()
-        );
-        let start_menu_shortcut = format!(
-            "{}\\KitX Dashboard.lnk",
-            config.windows_config.start_menu_path.unwrap()
-        );
+        let desktop_shortcut = format!("{}\\KitX Dashboard.lnk", config.windows_config.desktop_path.unwrap());
+        let start_menu_shortcut = format!("{}\\KitX Dashboard.lnk", config.windows_config.start_menu_path.unwrap());
 
         if fs::remove_file(desktop_shortcut).is_err() {
             println!("! Failed to delete desktop shortcut or it doesn't exists.");

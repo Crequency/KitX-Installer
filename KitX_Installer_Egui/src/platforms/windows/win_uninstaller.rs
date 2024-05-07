@@ -27,15 +27,9 @@ pub fn uninstall() -> JoinHandle<()> {
 }
 
 pub fn delete_shortcuts() {
-    let desktop_shortcut = format!(
-        "{}\\KitX Dashboard.lnk",
-        reg_helper::get_desktop_path().unwrap()
-    );
+    let desktop_shortcut = format!("{}\\KitX Dashboard.lnk", reg_helper::get_desktop_path().unwrap());
 
-    let start_menu_shortcut = format!(
-        "{}\\KitX Dashboard.lnk",
-        reg_helper::get_start_menu_path().unwrap()
-    );
+    let start_menu_shortcut = format!("{}\\KitX Dashboard.lnk", reg_helper::get_start_menu_path().unwrap());
 
     if fs::remove_file(desktop_shortcut).is_err() {
         eprintln!("Failed to delete desktop shortcut.")

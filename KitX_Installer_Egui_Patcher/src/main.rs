@@ -1,7 +1,3 @@
-mod app_info;
-mod patch_info;
-mod patch_task;
-
 use std::env;
 use std::fs::File;
 use std::io::BufReader;
@@ -11,6 +7,10 @@ use std::io::Write;
 use crate::app_info::AppInfo;
 use crate::patch_info::PatchInfo;
 use crate::patch_task::PatchTask;
+
+mod app_info;
+mod patch_info;
+mod patch_task;
 
 // Default patch task:
 // $$_!_%Version%_@_$$                                        #

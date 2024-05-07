@@ -48,11 +48,9 @@ fn main() {
         RunMode::Cli => {
             run_cli(app_info);
         }
-        RunMode::SlientUninstall => {
+        RunMode::SilentlyUninstall => {
             if cfg!(target_os = "windows") {
-                win_uninstaller::uninstall()
-                    .join()
-                    .expect("Failed to uninstall.");
+                win_uninstaller::uninstall().join().expect("Failed to uninstall.");
             }
             // TODO: Implement uninstaller for other platforms.
         }

@@ -42,7 +42,7 @@ pub fn args_to_app_info(args: Arguments) -> Option<AppInfo> {
 
     return Some(AppInfo {
         run_mode: if is_to_uninstall() && args.get::<bool>("silent").unwrap_or(false) {
-            Some(RunMode::SlientUninstall)
+            Some(RunMode::SilentlyUninstall)
         } else {
             if run_in_gui {
                 Some(RunMode::Gui)
@@ -61,9 +61,7 @@ pub fn get_debug_config() -> DebugConfig {
 
     DebugConfig {
         windows_debug_config: WindowsDebugConfig {
-            install_skip_folder_permission: args
-                .get::<bool>("skip-folder-permission")
-                .unwrap_or(false),
+            install_skip_folder_permission: args.get::<bool>("skip-folder-permission").unwrap_or(false),
             install_skip_shortcuts: args.get::<bool>("skip-shortcuts").unwrap_or(false),
             install_skip_registry: args.get::<bool>("skip-registry").unwrap_or(false),
             install_skip_uninstaller: args.get::<bool>("skip-uninstaller").unwrap_or(false),

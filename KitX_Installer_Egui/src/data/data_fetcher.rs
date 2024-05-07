@@ -7,9 +7,7 @@ pub async fn _fetch_string_async(url: String) -> String {
 
 pub fn fetch_string(url: String, time_out_milliseconds: i32) -> Option<String> {
     let response = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_millis(
-            time_out_milliseconds as u64,
-        ))
+        .timeout(std::time::Duration::from_millis(time_out_milliseconds as u64))
         .build()
         .unwrap()
         .get(url)

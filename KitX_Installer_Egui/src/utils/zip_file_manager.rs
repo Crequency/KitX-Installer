@@ -3,13 +3,7 @@
     process::{Command, Stdio},
 };
 
-pub fn decompress_7z_with_7z<RP: FnMut(f32) -> f32, RD: Fn(&str)>(
-    v7z_file: String,
-    working_dir: String,
-    zip_file_name: String,
-    _report_progress: &mut RP,
-    report_detail: RD,
-) {
+pub fn decompress_7z_with_7z<RP: FnMut(f32) -> f32, RD: Fn(&str)>(v7z_file: String, working_dir: String, zip_file_name: String, _report_progress: &mut RP, report_detail: RD) {
     let child = Command::new(v7z_file)
         .arg("x") // Extract files with full paths
         .arg("-y") // Assume Yes on all queries

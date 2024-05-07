@@ -1,10 +1,7 @@
 ﻿use {
-    super::translations::{self, get_lang, Languages},
+    super::translations::{get_lang, Languages},
     crate::{
-        data::{
-            data_fetcher, data_validator, download_config::DownloadConfig,
-            install_config::InstallConfig,
-        },
+        data::{data_fetcher, data_validator, download_config::DownloadConfig, install_config::InstallConfig},
         platforms::windows::{win_installer, win_uninstaller},
         utils::arguments_processor,
     },
@@ -21,15 +18,13 @@
 pub fn load_icon() -> IconData {
     let (icon_rgba, icon_width, icon_height) = {
         let icon = include_bytes!("../../assets/icons/icon.ico");
-        let image = image::load_from_memory(icon)
-            .expect("! Failed to load icon to memory")
-            .into_rgba8();
+        let image = image::load_from_memory(icon).expect("! Failed to load icon to memory").into_rgba8();
         let (width, height) = image.dimensions();
         let rgba = image.into_raw();
         (rgba, width, height)
     };
 
-    egui::IconData {
+    IconData {
         rgba: icon_rgba,
         width: icon_width,
         height: icon_height,
@@ -51,8 +46,7 @@ pub fn build_native_options(size: Option<Vec2>) -> eframe::NativeOptions {
             .with_icon(load_icon())
             .with_maximize_button(false)
             .with_minimize_button(true)
-            .with_resizable(true)
-        ,
+            .with_resizable(true),
         centered: true,
         ..Default::default()
     };
@@ -99,7 +93,7 @@ impl Default for AppData {
             frame_index: 0,
             frame_per_second: 60,
             sudo_mode: true, // ToDo: Detect whether it's in sudo mode or not
-            lang: translations::Languages::English,
+            lang: Languages::English,
             lang_selected: false,
             is_uninstall: arguments_processor::is_to_uninstall(),
             is_uninstall_confirmed: false,
@@ -112,12 +106,9 @@ impl Default for AppData {
             tip_text_font_size: 18.0,
             content_text_font_size: 14.0,
             license_agreed: false,
-            license_url: "https://raw.githubusercontent.com/Crequency/KitX/main/LICENSE"
-                .to_string(),
+            license_url: "https://raw.githubusercontent.com/Crequency/KitX/main/LICENSE".to_string(),
             license_url_tried: false,
-            license_url_backup:
-            "https://ghproxy.com/raw.githubusercontent.com/Crequency/KitX/main/LICENSE"
-                .to_string(),
+            license_url_backup: "https://ghproxy.com/raw.githubusercontent.com/Crequency/KitX/main/LICENSE".to_string(),
             license_url_backup_tried: false,
             license_content: None,
             license_content_fetched: false,
@@ -145,24 +136,17 @@ impl AppData {
             if self.license_content == None {
                 if self.license_url_tried {
                     if self.license_url_backup_tried {
-                        let tip =
-                            "# Fetching license content failed, please check your network connection.";
+                        let tip = "# Fetching license content failed, please check your network connection.";
 
                         println!("{}", tip);
 
                         self.license_content = Some(tip.to_string());
                         self.license_content_fetched = false;
                     } else {
-                        println!(
-                            "# Fetching license content from {}",
-                            self.license_url_backup
-                        );
+                        println!("# Fetching license content from {}", self.license_url_backup);
 
                         self.license_url_backup_tried = true;
-                        self.license_content = data_fetcher::fetch_string(
-                            self.license_url_backup.to_string(),
-                            3 * 1000,
-                        );
+                        self.license_content = data_fetcher::fetch_string(self.license_url_backup.to_string(), 3 * 1000);
 
                         self.license_content_fetched = true;
                     }
@@ -170,8 +154,7 @@ impl AppData {
                     println!("# Fetching license content from {}", self.license_url);
 
                     self.license_url_tried = true;
-                    self.license_content =
-                        data_fetcher::fetch_string(self.license_url.to_string(), 3 * 1000);
+                    self.license_content = data_fetcher::fetch_string(self.license_url.to_string(), 3 * 1000);
 
                     self.license_content_fetched = true;
                 }
@@ -188,7 +171,7 @@ impl AppData {
         }
     }
 
-    fn validater(&mut self) {
+    fn validate(&mut self) {
         self.can_goto_install_config_step = self.license_agreed;
 
         // TODO: Add path validation for other platforms.
@@ -223,14 +206,12 @@ impl AppData {
         ui.with_layout(egui::Layout::left_to_right(egui::Align::LEFT), |ui| {
             ui.label(self.build_content_text("     "));
 
-            egui::ComboBox::from_label("")
-                .selected_text(self.build_content_text(&format!("{:?}", self.lang)))
-                .show_ui(ui, |ui| {
-                    ui.style_mut().wrap = Some(false);
-                    ui.set_min_width(60.0);
-                    ui.selectable_value(&mut self.lang, Languages::English, "English");
-                    ui.selectable_value(&mut self.lang, Languages::Chinese, "简体中文");
-                });
+            egui::ComboBox::from_label("").selected_text(self.build_content_text(&format!("{:?}", self.lang))).show_ui(ui, |ui| {
+                ui.style_mut().wrap = Some(false);
+                ui.set_min_width(60.0);
+                ui.selectable_value(&mut self.lang, Languages::English, "English");
+                ui.selectable_value(&mut self.lang, Languages::Chinese, "简体中文");
+            });
 
             if ui.button(self.build_content_text("OK")).clicked() {
                 self.lang_selected = true;
@@ -253,31 +234,19 @@ impl AppData {
                     ui.label("");
                 });
                 egui::ScrollArea::vertical().show(ui, |ui| {
+                    let text_color = if frame.info().system_theme.unwrap_or(eframe::Theme::Dark) == eframe::Theme::Light {
+                        Color32::DARK_GREEN
+                    } else {
+                        Color32::LIGHT_GREEN
+                    };
                     let mut catalog_painter = |me: &mut AppData, step: i32, tip: String| {
+                        let text_tip = me.build_catalog_text(&tip);
                         if me.steps > step {
-                            let finished = me.build_catalog_text(&tip);
-                            ui.label(finished.color(
-                                if frame.info().system_theme.unwrap_or(eframe::Theme::Dark)
-                                    == eframe::Theme::Light
-                                {
-                                    Color32::DARK_GREEN
-                                } else {
-                                    Color32::LIGHT_GREEN
-                                },
-                            ));
+                            ui.label(text_tip.color(text_color));
                         } else if me.steps == step {
-                            let executing = me.build_catalog_text(&tip);
-                            ui.label(executing.color(
-                                if frame.info().system_theme.unwrap_or(eframe::Theme::Dark)
-                                    == eframe::Theme::Light
-                                {
-                                    Color32::DARK_BLUE
-                                } else {
-                                    Color32::LIGHT_BLUE
-                                },
-                            ));
+                            ui.label(text_tip.color(text_color));
                         } else {
-                            ui.label(me.build_catalog_text(&tip));
+                            ui.label(text_tip);
                         }
                         ui.end_row();
                         ui.label("");
@@ -337,9 +306,7 @@ impl AppData {
 
                         if self.can_goto_install_step {
                             if ui.button(install).clicked() {
-                                println!(
-                                    "^ User clicked [Install] button in [Install Config] page."
-                                );
+                                println!("^ User clicked [Install] button in [Install Config] page.");
 
                                 self.steps = self.steps + 1;
 
@@ -355,16 +322,9 @@ impl AppData {
 
                                     self.install_config.progress_channel_receiver = Some(prcr);
                                     self.install_config.install_details_channel_receiver = Some(drcr);
-                                    self.install_config.cancle_channel_sender = Some(ccscs);
+                                    self.install_config.cancel_channel_sender = Some(ccscs);
 
-                                    self.install_thread_handle = Some(win_installer::install(
-                                        self.lang.clone(),
-                                        &self.install_config,
-                                        &self.download_config,
-                                        prcs,
-                                        drcs,
-                                        ccscr,
-                                    ));
+                                    self.install_thread_handle = Some(win_installer::install(self.lang.clone(), &self.install_config, &self.download_config, prcs, drcs, ccscr));
                                 }
                             }
                         }
@@ -379,9 +339,7 @@ impl AppData {
                         // In [Install] page
 
                         // If installation not finished and not canceled, check thread status
-                        if self.install_thread_handle.is_some()
-                            && self.install_thread_handle.as_ref().unwrap().is_finished()
-                        {
+                        if self.install_thread_handle.is_some() && self.install_thread_handle.as_ref().unwrap().is_finished() {
                             // Because installation thread finished, we can reset cancel status
                             self.install_config.installation_canceled = false;
                             self.install_config.installation_cancel_requested = false;
@@ -401,10 +359,10 @@ impl AppData {
                                 }
 
                                 // If installation progress not reset to 0.0 but thread finished,
-                                //   it means installation thread exit unexpectlly.
+                                //   it means installation thread exit unexpectedly.
                                 if self.install_config.install_progress != 0.0 {
                                     if !self.install_config.installation_failed_tip_pushed {
-                                        let tip = "! Failed to receive details. This means installation thread exit unexpectlly.";
+                                        let tip = "! Failed to receive details. This means installation thread exit unexpectedly.";
                                         println!("{}", tip);
 
                                         self.install_config.install_details.push(tip.to_string());
@@ -422,35 +380,23 @@ impl AppData {
                                 }
                             }
                         } else {
-                            // If haven't requested cancellation, we draw the cancel button
+                            // If there is no requested cancellation, we draw the cancel button
                             // Otherwise, we draw the disabled cancel button
-                            ui.add_enabled_ui(
-                                !self.install_config.installation_cancel_requested,
-                                |ui| {
-                                    if ui.button(cancel).clicked() {
-                                        println!();
-                                        println!(
-                                            "^ User clicked [Cancel] button in [Install] page."
-                                        );
-                                        println!();
+                            ui.add_enabled_ui(!self.install_config.installation_cancel_requested, |ui| {
+                                if ui.button(cancel).clicked() {
+                                    println!();
+                                    println!("^ User clicked [Cancel] button in [Install] page.");
+                                    println!();
 
-                                        if self.install_config.cancle_channel_sender.is_some() {
-                                            // When sending error, it means the receiver has been dropped
-                                            // So we can assume the cancellation has been finished
-                                            self.install_config.installation_canceled = self
-                                                .install_config
-                                                .cancle_channel_sender
-                                                .as_ref()
-                                                .unwrap()
-                                                .send(1)
-                                                .is_err();
+                                    if self.install_config.cancel_channel_sender.is_some() {
+                                        // When sending error, it means the receiver has been dropped
+                                        // So we can assume the cancellation has been finished
+                                        self.install_config.installation_canceled = self.install_config.cancel_channel_sender.as_ref().unwrap().send(1).is_err();
 
-                                            self.install_config.installation_cancel_requested =
-                                                true;
-                                        }
+                                        self.install_config.installation_cancel_requested = true;
                                     }
-                                },
-                            );
+                                }
+                            });
                         }
                     } else {
                         // In [Finish] page
@@ -463,16 +409,7 @@ impl AppData {
                                     let mut kitx_exe_path = format!(
                                         "{}\\{}",
                                         self.install_config.installation_path.clone(),
-                                        if Path::new(
-                                            format!(
-                                                "{}\\{}",
-                                                self.install_config.installation_path.clone(),
-                                                "KitX Dashboard.exe"
-                                            )
-                                                .as_str()
-                                        )
-                                            .exists()
-                                        {
+                                        if Path::new(format!("{}\\{}", self.install_config.installation_path.clone(), "KitX Dashboard.exe").as_str()).exists() {
                                             "KitX Dashboard.exe"
                                         } else {
                                             "KitX.Dashboard.exe"
@@ -524,18 +461,12 @@ impl AppData {
             ui.label("    ");
             ui.horizontal_wrapped(|ui| {
                 ui.label(self.build_content_text(&get_lang("0_fetch_src_codes", &self.lang)));
-                ui.hyperlink_to(
-                    self.build_content_text(&get_lang("github", &self.lang)),
-                    "https://github.com/Crequency/KitX",
-                );
+                ui.hyperlink_to(self.build_content_text(&get_lang("github", &self.lang)), "https://github.com/Crequency/KitX");
                 ui.label(self.build_content_text("."));
             });
             ui.horizontal_wrapped(|ui| {
                 ui.label(self.build_content_text(&get_lang("0_visit_home_page", &self.lang)));
-                ui.hyperlink_to(
-                    self.build_content_text(&get_lang("home_page", &self.lang)),
-                    "https://kitx.apps.catrol.cn",
-                );
+                ui.hyperlink_to(self.build_content_text(&get_lang("home_page", &self.lang)), "https://kitx.apps.catrol.cn");
                 ui.label(self.build_content_text(&get_lang("0_for_more", &self.lang)));
             });
         });
@@ -544,29 +475,18 @@ impl AppData {
     fn draw_body_license(&mut self, ui: &mut Ui) {
         if self.license_content_fetched {
             ui.vertical_centered(|ui| {
-                let license_content = self
-                    .license_content
-                    .clone()
-                    .unwrap_or(get_lang("fetching", &self.lang))
-                    .to_string();
+                let license_content = self.license_content.clone().unwrap_or(get_lang("fetching", &self.lang)).to_string();
                 let license_content_lines = license_content.split('\n');
 
                 let text_style = egui::TextStyle::Body;
                 let row_height = ui.text_style_height(&text_style);
                 egui::ScrollArea::vertical()
                     .auto_shrink([false; 2])
-                    .show_rows(
-                        ui,
-                        row_height,
-                        license_content_lines.clone().count(),
-                        |ui, row_range| {
-                            for row in row_range {
-                                ui.label(self.build_content_text(
-                                    license_content_lines.clone().nth(row).unwrap(),
-                                ));
-                            }
-                        },
-                    );
+                    .show_rows(ui, row_height, license_content_lines.clone().count(), |ui, row_range| {
+                        for row in row_range {
+                            ui.label(self.build_content_text(license_content_lines.clone().nth(row).unwrap()));
+                        }
+                    });
                 ui.end_row();
             });
         } else {
@@ -590,14 +510,7 @@ impl AppData {
 
             ui.label("    ");
             if ui.checkbox(&mut self.license_agreed, agreement).changed() {
-                println!(
-                    "^ User {} with the license.",
-                    if self.license_agreed {
-                        "agreed"
-                    } else {
-                        "disagreed"
-                    }
-                );
+                println!("^ User {} with the license.", if self.license_agreed { "agreed" } else { "disagreed" });
             }
             ui.end_row();
         });
@@ -612,17 +525,13 @@ impl AppData {
                 ui.label("");
                 ui.label(self.build_content_text(&get_lang("2_install_path", &self.lang)));
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.install_config.installation_path)
-                            .hint_text("C:\\Program Files\\Crequency\\KitX"),
-                    );
+                    ui.add(egui::TextEdit::singleline(&mut self.install_config.installation_path).hint_text("C:\\Program Files\\Crequency\\KitX"));
                     if ui.button("...").clicked() {
                         println!("^ User clicked [Browse] button to select installation path.");
 
                         let path = FileDialog::new().show_open_single_dir().unwrap();
                         if path.is_some() {
-                            self.install_config.installation_path =
-                                path.unwrap().to_str().unwrap().to_string();
+                            self.install_config.installation_path = path.unwrap().to_str().unwrap().to_string();
                         }
                     }
                 });
@@ -638,30 +547,16 @@ impl AppData {
             // .spacing([40.0, 4.0])
             .striped(false)
             .show(ui, |ui| {
-                let desktop_shortcut =
-                    self.build_content_text(&get_lang("2_create_desktop_shortcut", &self.lang));
-                let start_menu_shortcut =
-                    self.build_content_text(&get_lang("2_create_start_menu_shortcut", &self.lang));
-                let portable_install =
-                    self.build_content_text(&get_lang("2_install_as_portable_mode", &self.lang));
-                let launch_after_install =
-                    self.build_content_text(&get_lang("2_launch_after_install", &self.lang));
+                let desktop_shortcut = self.build_content_text(&get_lang("2_create_desktop_shortcut", &self.lang));
+                let start_menu_shortcut = self.build_content_text(&get_lang("2_create_start_menu_shortcut", &self.lang));
+                let portable_install = self.build_content_text(&get_lang("2_install_as_portable_mode", &self.lang));
+                let launch_after_install = self.build_content_text(&get_lang("2_launch_after_install", &self.lang));
 
                 ui.label("");
-                if ui
-                    .checkbox(
-                        &mut self.install_config.windows_config.create_desktop_shortcut,
-                        desktop_shortcut,
-                    )
-                    .changed()
-                {
+                if ui.checkbox(&mut self.install_config.windows_config.create_desktop_shortcut, desktop_shortcut).changed() {
                     println!(
                         "^ User {} to create desktop shortcut.",
-                        if self.install_config.windows_config.create_desktop_shortcut {
-                            "chose"
-                        } else {
-                            "canceled"
-                        }
+                        if self.install_config.windows_config.create_desktop_shortcut { "chose" } else { "canceled" }
                     );
                 };
                 ui.end_row();
@@ -670,41 +565,17 @@ impl AppData {
                 if self.install_config.windows_config.desktop_path.is_none() {
                     ui.label(get_lang("2_fetch_desktop_path_failed", &self.lang));
                 } else {
-                    ui.label(format!(
-                        "({})",
-                        self.install_config
-                            .windows_config
-                            .desktop_path
-                            .as_ref()
-                            .unwrap()
-                    ));
+                    ui.label(format!("({})", self.install_config.windows_config.desktop_path.as_ref().unwrap()));
                 }
                 ui.end_row();
                 ui.end_row();
 
                 if cfg!(target_os = "windows") {
                     ui.label("");
-                    if ui
-                        .checkbox(
-                            &mut self
-                                .install_config
-                                .windows_config
-                                .create_start_menu_shortcut,
-                            start_menu_shortcut,
-                        )
-                        .changed()
-                    {
+                    if ui.checkbox(&mut self.install_config.windows_config.create_start_menu_shortcut, start_menu_shortcut).changed() {
                         println!(
                             "^ User {} to create start menu shortcut.",
-                            if self
-                                .install_config
-                                .windows_config
-                                .create_start_menu_shortcut
-                            {
-                                "chose"
-                            } else {
-                                "canceled"
-                            }
+                            if self.install_config.windows_config.create_start_menu_shortcut { "chose" } else { "canceled" }
                         );
                     };
                     ui.end_row();
@@ -713,55 +584,22 @@ impl AppData {
                     if self.install_config.windows_config.start_menu_path.is_none() {
                         ui.label(get_lang("2_fetch_start_menu_path_failed", &self.lang));
                     } else {
-                        ui.label(format!(
-                            "({})",
-                            self.install_config
-                                .windows_config
-                                .start_menu_path
-                                .as_ref()
-                                .unwrap()
-                        ));
+                        ui.label(format!("({})", self.install_config.windows_config.start_menu_path.as_ref().unwrap()));
                     }
                     ui.end_row();
                     ui.end_row();
                 }
 
                 ui.label("");
-                if ui
-                    .checkbox(
-                        &mut self.install_config.install_as_portable,
-                        portable_install,
-                    )
-                    .changed()
-                {
-                    println!(
-                        "^ User {} to install as portable mode.",
-                        if self.install_config.install_as_portable {
-                            "chose"
-                        } else {
-                            "canceled"
-                        }
-                    );
+                if ui.checkbox(&mut self.install_config.install_as_portable, portable_install).changed() {
+                    println!("^ User {} to install as portable mode.", if self.install_config.install_as_portable { "chose" } else { "canceled" });
                 };
                 ui.end_row();
                 ui.end_row();
 
                 ui.label("");
-                if ui
-                    .checkbox(
-                        &mut self.install_config.launch_after_install,
-                        launch_after_install,
-                    )
-                    .changed()
-                {
-                    println!(
-                        "^ User {} to launch after install.",
-                        if self.install_config.launch_after_install {
-                            "chose"
-                        } else {
-                            "canceled"
-                        }
-                    );
+                if ui.checkbox(&mut self.install_config.launch_after_install, launch_after_install).changed() {
+                    println!("^ User {} to launch after install.", if self.install_config.launch_after_install { "chose" } else { "canceled" });
                 };
                 ui.end_row();
                 ui.end_row();
@@ -781,12 +619,7 @@ impl AppData {
                 ui.label("");
                 ui.label(format!(
                     "Installing profile: {}",
-                    self.download_config.profile.clone()
-                        + if self.download_config.is_profile_auto_detect {
-                        " (auto detect)"
-                    } else {
-                        ""
-                    }
+                    self.download_config.profile.clone() + if self.download_config.is_profile_auto_detect { " (auto detect)" } else { "" }
                 ));
                 ui.end_row();
                 ui.end_row();
@@ -800,10 +633,7 @@ impl AppData {
         ui.vertical(|ui| {
             ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
                 ui.label("    ");
-                ui.label(
-                    egui::RichText::new(get_lang("3_installing", &self.lang))
-                        .size(self.tip_text_font_size),
-                );
+                ui.label(RichText::new(get_lang("3_installing", &self.lang)).size(self.tip_text_font_size));
                 ui.add(
                     egui::ProgressBar::new(self.install_config.install_progress)
                         .animate(false)
@@ -817,10 +647,7 @@ impl AppData {
             if self.install_details_visibility {
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
                     ui.label("    ");
-                    if ui
-                        .button(self.build_button_text(&get_lang("3_hide_details", &self.lang)))
-                        .clicked()
-                    {
+                    if ui.button(self.build_button_text(&get_lang("3_hide_details", &self.lang))).clicked() {
                         self.install_details_visibility = false;
                     }
                 });
@@ -830,29 +657,20 @@ impl AppData {
                 let text_style = egui::TextStyle::Body;
                 let row_height = ui.text_style_height(&text_style);
                 let lines = self.install_config.install_details.clone();
-                egui::ScrollArea::vertical()
-                    .auto_shrink([false; 2])
-                    .show_rows(ui, row_height, lines.len(), |ui, row_range| {
-                        for row in row_range {
-                            ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
-                                let line = &lines[row];
-                                ui.label("    ");
-                                if ui
-                                    .label(self.build_content_text(line.clone().as_str()))
-                                    .on_hover_text(line.clone())
-                                    .hovered()
-                                {}
-                            });
-                            // ui.add_space(5.0);
-                        }
-                    });
+                egui::ScrollArea::vertical().auto_shrink([false; 2]).show_rows(ui, row_height, lines.len(), |ui, row_range| {
+                    for row in row_range {
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
+                            let line = &lines[row];
+                            ui.label("    ");
+                            if ui.label(self.build_content_text(line.clone().as_str())).on_hover_text(line.clone()).hovered() {}
+                        });
+                        // ui.add_space(5.0);
+                    }
+                });
             } else {
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::TOP), |ui| {
                     ui.label("    ");
-                    if ui
-                        .button(self.build_button_text(&get_lang("3_view_details", &self.lang)))
-                        .clicked()
-                    {
+                    if ui.button(self.build_button_text(&get_lang("3_view_details", &self.lang))).clicked() {
                         self.install_details_visibility = true;
                     }
                 });
@@ -940,7 +758,7 @@ impl eframe::App for AppData {
                         self.draw_bottom_panel(ui, ctx);
                         self.draw_body(ui);
 
-                        self.validater();
+                        self.validate();
                     } else {
                         self.draw_lang_selection(ui);
                     }

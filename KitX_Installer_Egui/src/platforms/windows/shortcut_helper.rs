@@ -1,14 +1,6 @@
 ﻿use std::process::Command;
 
-pub fn create_shortcut(
-    location: String,
-    target: String,
-    arguments: Option<String>,
-    working_dir: String,
-    descr: Option<String>,
-    icon_path: Option<String>,
-    window_style: Option<i32>,
-) {
+pub fn create_shortcut(location: String, target: String, arguments: Option<String>, working_dir: String, descr: Option<String>, icon_path: Option<String>, window_style: Option<i32>) {
     let raw_commands = format!(
         "
         $shell = New-Object -ComObject WScript.Shell;

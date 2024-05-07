@@ -58,18 +58,18 @@ impl DownloadConfig {
             version: get_default_version_str(),
             profile: get_default_profile_str(),
             hosts: vec![
-                Host{
+                Host {
                     host_key: "github.com".to_string(),
                     host_url: "https://github.com/Crequency/KitX/releases/download/<version>/kitx-<profile>.7z".to_string(),
                     host_latest_url: "https://github.com/Crequency/KitX/releases/latest/download/kitx-<profile>.7z".to_string(),
                     host_descr: "GitHub Releases - Crequency/KitX".to_string(),
                 },
-                Host{
+                Host {
                     host_key: "catrol.cn".to_string(),
                     host_url: "https://dl.catrol.cn/kitx/<version>/kitx-<profile>.7z".to_string(),
                     host_latest_url: "https://dl.catrol.cn/kitx/latest/kitx-<profile>.7z".to_string(),
                     host_descr: "Crequency Download Site - KitX Releases Host".to_string(),
-                }
+                },
             ],
             is_profile_auto_detect: false,
         };
@@ -111,7 +111,7 @@ impl DownloadConfig {
             host_url = host_latest_url;
         }
 
-        // If profile patched, use patched profile, else, use auto detected profile
+        // If profile patched, use patched profile, else, use auto-detected profile
         if self.profile_patched() {
             host_url = host_url.replace("<profile>", &self.profile);
         } else {

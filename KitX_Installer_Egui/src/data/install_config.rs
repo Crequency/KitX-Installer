@@ -9,7 +9,7 @@ pub struct InstallConfig {
     pub progress_channel_receiver: Option<mpsc::Receiver<f32>>,
     pub install_details_channel_receiver: Option<mpsc::Receiver<String>>,
     pub install_details: Vec<String>,
-    pub cancle_channel_sender: Option<mpsc::Sender<i32>>,
+    pub cancel_channel_sender: Option<mpsc::Sender<i32>>,
     pub installation_canceled: bool,
     pub installation_cancel_requested: bool,
     pub installation_failed_tip_pushed: bool,
@@ -21,10 +21,10 @@ pub struct InstallConfig {
 
 impl InstallConfig {
     pub fn default() -> InstallConfig {
-        let is_window = cfg!(target_os = "windows");
+        let is_windows_os = cfg!(target_os = "windows");
 
         InstallConfig {
-            installation_path: if is_window {
+            installation_path: if is_windows_os {
                 "C:\\Program Files\\Crequency\\KitX\\".to_string()
             } else {
                 "./KitX/".to_string()
@@ -36,7 +36,7 @@ impl InstallConfig {
             progress_channel_receiver: None,
             install_details_channel_receiver: None,
             install_details: Vec::new(),
-            cancle_channel_sender: None,
+            cancel_channel_sender: None,
             installation_canceled: false,
             installation_cancel_requested: false,
             installation_failed_tip_pushed: false,
@@ -64,11 +64,7 @@ impl InstallConfig {
             return;
         }
 
-        let details = self
-            .install_details_channel_receiver
-            .as_ref()
-            .unwrap()
-            .try_recv();
+        let details = self.install_details_channel_receiver.as_ref().unwrap().try_recv();
         match details {
             Ok(details) => {
                 self.install_details.push(details);
@@ -89,7 +85,7 @@ impl Clone for InstallConfig {
             progress_channel_receiver: None,
             install_details_channel_receiver: None,
             install_details: self.install_details.clone(),
-            cancle_channel_sender: self.cancle_channel_sender.clone(),
+            cancel_channel_sender: self.cancel_channel_sender.clone(),
             installation_canceled: self.installation_canceled,
             installation_cancel_requested: self.installation_cancel_requested,
             installation_failed_tip_pushed: self.installation_failed_tip_pushed,
