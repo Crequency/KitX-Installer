@@ -1,4 +1,4 @@
-﻿use {
+use {
     super::reg_helper::delete_program_registry,
     crate::{
         data::{data_fetcher, download_config::DownloadConfig, install_config::InstallConfig},

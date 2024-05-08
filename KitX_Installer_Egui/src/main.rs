@@ -1,23 +1,24 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release
 
-mod app_info;
-mod data;
-mod platforms;
-mod utils;
-mod views;
-
 extern crate msgbox;
 
 use {
     crate::{
         app_info::{AppInfo, RunMode},
         utils::arguments_processor,
-        views::{application, font_helper},
+        views::{application, font_helper, native_helper},
     },
     arguments::Arguments,
     platforms::windows::win_uninstaller,
     std::env,
 };
+
+mod app_info;
+mod data;
+mod macros;
+mod platforms;
+mod utils;
+mod views;
 
 // Entry point of this program.
 fn main() {
@@ -30,8 +31,7 @@ fn main() {
 
     // If failed to process arguments, exit.
     if app_info.is_none() {
-        println!("Failed to process arguments.");
-        eprintln!("Failed to process arguments.");
+        report_error!("Failed to process command line arguments.");
         return;
     }
 
@@ -41,8 +41,7 @@ fn main() {
     match &app_info.run_mode.as_ref().unwrap() {
         RunMode::Gui => {
             if run_gui(app_info).is_err() {
-                println!("Failed to run GUI.");
-                eprintln!("Failed to run GUI.");
+                report_error!("Failed to launch GUI.");
             }
         }
         RunMode::Cli => {
@@ -63,7 +62,7 @@ fn run_gui(app_info: AppInfo) -> Result<(), eframe::Error> {
     println!("Version: v{}", app_info.version);
     println!();
 
-    let options = application::build_native_options(None);
+    let options = native_helper::build_native_options(None);
 
     let result = eframe::run_native(
         "KitX Installer",

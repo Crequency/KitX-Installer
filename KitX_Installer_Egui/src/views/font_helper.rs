@@ -1,4 +1,4 @@
-﻿use eframe::{egui, CreationContext};
+use eframe::{egui, CreationContext};
 
 pub fn set_default_font(cc: &CreationContext) {
     let mut fonts = egui::FontDefinitions::default();

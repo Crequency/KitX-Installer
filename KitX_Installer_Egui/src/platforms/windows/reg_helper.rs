@@ -2,7 +2,6 @@
 
 #[cfg(windows)]
 use winreg::enums::*;
-
 #[cfg(windows)]
 use winreg::RegKey;
 

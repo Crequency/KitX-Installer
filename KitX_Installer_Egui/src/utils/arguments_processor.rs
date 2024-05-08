@@ -1,4 +1,4 @@
-﻿use {
+use {
     crate::{
         app_info::{AppInfo, RunMode},
         data::debug_config::DebugConfig,

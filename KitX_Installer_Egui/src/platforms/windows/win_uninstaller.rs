@@ -1,4 +1,4 @@
-﻿use {
+use {
     super::reg_helper::{self, delete_program_registry},
     std::{
         fs,
