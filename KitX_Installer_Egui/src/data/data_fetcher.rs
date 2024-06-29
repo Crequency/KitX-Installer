@@ -1,26 +1,20 @@
 ﻿extern crate reqwest;
 
-pub async fn _fetch_string_async(url: String) -> String {
-    let resp = reqwest::get(url);
-    resp.await.unwrap().text().await.unwrap()
+pub fn fetch_string(url: String) -> Option<String> {
+    tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap().block_on(async {
+        let response = reqwest::get(url).await;
+
+        if response.is_err() {
+            None
+        } else {
+            Some(response.unwrap().text().await.unwrap())
+        }
+    })
 }
 
-pub fn fetch_string(url: String, time_out_milliseconds: i32) -> Option<String> {
-    let response = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_millis(time_out_milliseconds as u64))
-        .build()
-        .unwrap()
-        .get(url)
-        .send();
-
-    if response.is_err() {
-        None
-    } else {
-        Some(response.unwrap().text().unwrap())
-    }
-}
-
-pub fn fetch_binary(_url: String) -> Vec<u8> {
-    let response = reqwest::blocking::get(_url).unwrap();
-    response.bytes().unwrap().to_vec()
+pub fn fetch_binary(url: String) -> Vec<u8> {
+    tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap().block_on(async {
+        let response = reqwest::get(url).await;
+        response.unwrap().bytes().await.unwrap().to_vec()
+    })
 }

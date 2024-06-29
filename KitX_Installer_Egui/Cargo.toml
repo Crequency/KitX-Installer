@@ -5,23 +5,20 @@ publish = false
 edition = "2021"
 build = "build.rs"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [features]
 windows = []
 
 [dependencies]
 eframe = "0.27.2"
 env_logger = "0.11.3"
-reqwest = { version = "0.12.4", features = ["blocking"] }
-# tokio = { version = "1.29.1", features = ["full"] }
-regex = "1.10.4"
+reqwest = "0.12.5"
+regex = "1.10.5"
 arguments = "0.7.2"
 winreg = { version = "0.52.0", optional = true }
 image = "0.25.1"
 msgbox = "0.7.0"
 native-dialog = "0.7.0"
-# compress-tools = "0.14.3"
+tokio = { version = "1.38.0", features = ["full"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.52.0"
@@ -31,18 +28,13 @@ winres = "0.1.12"
 static_vcruntime = "2.0.0"
 
 [profile.release]
-# Automatically strip symbols from the binary.
-strip = true
-
-# Optimize for size.
-opt-level = "z"
-
-# Use Link Time Optimization if available.
-lto = true
-
-# Use only one codegen unit to allow for better optimizing.
-codegen-units = 1
+strip = true            # Automatically strip symbols from the binary.
+opt-level = "z"         # Optimize for size.
+lto = true              # Use Link Time Optimization if available.
+codegen-units = 1       # Use only one codegen unit to allow for better optimizing.
 
 [package.metadata.winres]
 OriginalFilename = "KitX Installer.exe"
 LegalCopyright = "Copyright © Crequency since 2020"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

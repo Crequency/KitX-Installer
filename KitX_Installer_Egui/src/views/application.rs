@@ -102,7 +102,7 @@ impl AppData {
                         println!("# Fetching license content from {}", self.license_url_backup);
 
                         self.license_url_backup_tried = true;
-                        self.license_content = data_fetcher::fetch_string(self.license_url_backup.to_string(), 3 * 1000);
+                        self.license_content = data_fetcher::fetch_string(self.license_url_backup.to_string());
 
                         self.license_content_fetched = true;
                     }
@@ -110,7 +110,7 @@ impl AppData {
                     println!("# Fetching license content from {}", self.license_url);
 
                     self.license_url_tried = true;
-                    self.license_content = data_fetcher::fetch_string(self.license_url.to_string(), 3 * 1000);
+                    self.license_content = data_fetcher::fetch_string(self.license_url.to_string());
 
                     self.license_content_fetched = true;
                 }
